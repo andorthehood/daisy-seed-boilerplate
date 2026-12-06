@@ -5,7 +5,7 @@ TARGET = bypass
 CPP_SOURCES = src/main.cpp
 
 # Library Locations
-# DAISYSP_DIR ?= ../../DaisySP
+# DAISYSP_DIR ?= libs/DaisySP
 LIBDAISY_DIR ?= libs/libDaisy
 
 # Core location, and generic Makefile.
