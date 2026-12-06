@@ -1,8 +1,8 @@
-# daisy-seed-boilerplate
+# Daisy Seed and Field boilerplate
 
-This repository provides a simple starting point for hardware DSP projects using the Daisy Seed platform.
+This repository provides a minimal starting point for hardware DSP projects using Daisy Seed or Daisy Field. Choose the board when building; both use the same pinned libDaisy dependency.
 
-It includes a minimal example firmware that bypasses the audio input directly to the output, and the Daisy library needed to build and run your projects.
+The example firmware passes stereo audio input directly to the output. Audio processing is shared, with a small initialization file for each board.
 
 ## Prerequisites
 
@@ -31,12 +31,33 @@ The project pins libDaisy to `v9.0.0`. Recursive initialization also downloads i
 
 ## Building
 
-- `make build_libs` - Clean and build the libraries (libDaisy)
-- `make` - Build the firmware without programming a device
-- `make build_and_program` - Clean, build, and program the device
-- `make build_and_program_dfu` - Clean, build, and program the device via DFU
+Build libDaisy first, then select a board:
 
-After updating libDaisy, run `make build_libs`, then `make clean && make` to rebuild the library and firmware.
+```bash
+make build_libs
+make                 # Seed is the default
+make BOARD=field     # Field
+```
+
+The firmware is written to `build/bypass_seed.{elf,hex,bin}` or `build/bypass_field.{elf,hex,bin}`. Each board has a separate board object and firmware name, so you can switch between builds without cleaning. `make clean` removes the generated files for both boards.
+
+To clean, build, and program a device, select the same board for the programming command:
+
+- `make build_and_program` - Seed via OpenOCD
+- `make build_and_program_dfu` - Seed via DFU
+- `make BOARD=field build_and_program` - Field via OpenOCD
+- `make BOARD=field build_and_program_dfu` - Field via DFU
+
+After updating libDaisy, run `make build_libs`, then `make clean && make` to rebuild the library and Seed firmware. Add `BOARD=field` to build Field firmware.
+
+## Extending the starter
+
+- `src/main.cpp` contains the shared stereo audio callback.
+- `src/boards/seed.cpp` initializes Seed with a four-sample audio block.
+- `src/boards/field.cpp` initializes Field with a 48-sample audio block and starts its ADC. Knobs, CV inputs, switches, keyboard, and gate input are processed once per audio callback, at 1 kHz with the default 48 kHz sample rate.
+- `src/board.h` declares the board hooks used by the shared application.
+
+The Field build clears the OLED and LEDs, sets the gate output low, and sets both CV outputs to zero during initialization. Controls are ready to use, with no control-to-audio mappings in the bypass example. Keep subsequent OLED and LED updates in the foreground loop, outside the audio callback.
 
 ## Notes
 

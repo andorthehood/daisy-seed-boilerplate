@@ -1,14 +1,12 @@
-#include <string.h>
-#include "daisy_seed.h"
+#include "board.h"
 
 using namespace daisy;
-
-DaisySeed hw;
 
 static void Callback(AudioHandle::InputBuffer in,
                      AudioHandle::OutputBuffer out,
                      size_t size)
 {
+    board::ProcessControls();
     for (size_t i = 0; i < size; ++i)
     {
         out[0][i] = in[0][i]; // Left channel
@@ -18,9 +16,8 @@ static void Callback(AudioHandle::InputBuffer in,
 
 int main(void)
 {
-    hw.Init();
-    hw.SetAudioBlockSize(4);
-    hw.StartAudio(Callback);
+    board::Init();
+    board::StartAudio(Callback);
     while (1)
     {
     }
